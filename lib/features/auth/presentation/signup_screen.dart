@@ -17,6 +17,9 @@ class _SignupScreenState extends State<SignupScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  String? _gender;
+  int? _level;
+
   bool _isLoading = false;
 
   @override
@@ -67,6 +70,33 @@ class _SignupScreenState extends State<SignupScreen> {
                           validator: _controller.validateFullName,
                         ),
                         const SizedBox(height: 16),
+                        const Text(
+                          'Gender (optional)',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Male'),
+                          value: 'Male',
+                          groupValue: _gender,
+                          onChanged: (value) {
+                            setState(() {
+                              _gender = value;
+                            });
+                          },
+                        ),
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Female'),
+                          value: 'Female',
+                          groupValue: _gender,
+                          onChanged: (value) {
+                            setState(() {
+                              _gender = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16),
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
@@ -84,6 +114,27 @@ class _SignupScreenState extends State<SignupScreen> {
                             border: OutlineInputBorder(),
                           ),
                           validator: _controller.validateStudentId,
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<int>(
+                          value: _level,
+                          decoration: const InputDecoration(
+                            labelText: 'Academic Level (optional)',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [1, 2, 3, 4]
+                              .map(
+                                (level) => DropdownMenuItem(
+                                  value: level,
+                                  child: Text(level.toString()),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              _level = value;
+                            });
+                          },
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -149,6 +200,8 @@ class _SignupScreenState extends State<SignupScreen> {
       email: _emailController.text,
       studentId: _studentIdController.text,
       password: _passwordController.text,
+      gender: _gender,
+      level: _level,
     );
 
     if (!mounted) {

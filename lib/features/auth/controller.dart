@@ -30,12 +30,9 @@ class AuthController {
     if (email.isEmpty) {
       return 'Email is required.';
     }
-    final isValidEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    final isValidEmail = RegExp(r'^\d+@stud\.fci-cu\.edu\.eg$').hasMatch(email);
     if (!isValidEmail) {
-      return 'Enter a valid email address.';
-    }
-    if (!email.toLowerCase().endsWith('@stud.fci-cu.edu.eg')) {
-      return 'Use your university email (@stud.fci-cu.edu.eg).';
+      return 'Email must be in the form studentID@stud.fci-cu.edu.eg.';
     }
     return null;
   }
@@ -59,8 +56,11 @@ class AuthController {
     if (password.isEmpty) {
       return 'Password is required.';
     }
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters.';
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters.';
+    }
+    if (!RegExp(r'.*\d.*').hasMatch(password)) {
+      return 'Password must contain at least one number.';
     }
     return null;
   }
@@ -80,6 +80,8 @@ class AuthController {
     required String email,
     required String studentId,
     required String password,
+    String? gender,
+    int? level,
   }) async {
     final fullNameError = validateFullName(fullName);
     if (fullNameError != null) {
@@ -103,6 +105,11 @@ class AuthController {
     final passwordError = validatePassword(password);
     if (passwordError != null) {
       return passwordError;
+    }
+
+    final emailPrefix = email.trim().split('@').first;
+    if (emailPrefix != studentId.trim()) {
+      return 'Student ID must match the email prefix.';
     }
 
     final users = await _authLocal.getUsers();
@@ -129,6 +136,8 @@ class AuthController {
         email: email.trim(),
         studentId: studentId.trim(),
         password: password,
+        gender: gender,
+        level: level,
       ),
     );
 
