@@ -34,6 +34,11 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
           backgroundColor: Colors.deepPurple[500],
           actions: [
             IconButton(
+              onPressed: _openProfile,
+              icon: const Icon(Icons.person),
+              tooltip: 'Profile',
+            ),
+            IconButton(
               onPressed: _logout,
               icon: const Icon(Icons.logout),
               tooltip: 'Logout',
@@ -48,6 +53,11 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
+          IconButton(
+            onPressed: _openProfile,
+            icon: const Icon(Icons.person),
+            tooltip: 'Profile',
+          ),
           IconButton(
             onPressed: _logout,
             icon: const Icon(Icons.logout),
@@ -67,6 +77,10 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
       AppRoutes.login,
       (route) => false,
     );
+  }
+
+  void _openProfile() {
+    Navigator.pushNamed(context, AppRoutes.profile);
   }
 
   Widget _addTaskButton() {

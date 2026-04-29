@@ -1,17 +1,66 @@
 import 'package:student_task_manager/features/auth/data/local/auth_local.dart';
 import 'package:student_task_manager/features/auth/data/models/user_model.dart';
+import 'package:student_task_manager/features/auth/data/remote/profile_sync_service.dart';
 import 'package:student_task_manager/shared/services/auth_session.dart';
 
 class AuthController {
   AuthController({AuthLocal? authLocal})
-    : _authLocal = authLocal ?? AuthLocal();
+    : _authLocal = authLocal ?? AuthLocal(),
+      _profileSyncService = ProfileSyncService();
 
   final AuthLocal _authLocal;
+  final ProfileSyncService _profileSyncService;
 
   int? get currentUserId => AuthSession.currentUserId;
 
+  Future<User?> getCurrentUser() async {
+    final userId = currentUserId;
+    if (userId == null) {
+      return null;
+    }
+
+    return _authLocal.getUserById(userId);
+  }
+
   void logout() {
     AuthSession.currentUserId = null;
+  }
+
+  Future<String?> updateProfile({
+    required String fullName,
+    String? gender,
+    int? level,
+    String? photoPath,
+  }) async {
+    final userId = currentUserId;
+    if (userId == null) {
+      return 'No active user session.';
+    }
+
+    final fullNameError = validateFullName(fullName);
+    if (fullNameError != null) {
+      return fullNameError;
+    }
+
+    final user = await _authLocal.getUserById(userId);
+    if (user == null) {
+      return 'User account not found.';
+    }
+
+    user
+      ..fullName = fullName.trim()
+      ..gender = gender
+      ..level = level
+      ..photoPath = photoPath;
+
+    await _authLocal.updateUser(user);
+
+    final syncError = await _profileSyncService.syncProfile(user);
+    if (syncError != null) {
+      return syncError;
+    }
+
+    return null;
   }
 
   String? validateFullName(String? value) {

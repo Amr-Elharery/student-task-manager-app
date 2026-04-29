@@ -20,6 +20,7 @@ class AuthLocal implements AuthRepository {
   final String _passwordColumn = 'password';
   final String _genderColumn = 'gender';
   final String _levelColumn = 'level';
+  final String _photoPathColumn = 'photo_path';
 
   Future<Database> get _database async => _databaseService.database;
 
@@ -32,8 +33,20 @@ class AuthLocal implements AuthRepository {
       $_studentIdColumn TEXT NOT NULL UNIQUE,
       $_passwordColumn TEXT NOT NULL,
       $_genderColumn TEXT,
-      $_levelColumn INTEGER)
+      $_levelColumn INTEGER,
+      $_photoPathColumn TEXT)
       ''');
+
+    final columns = await db.rawQuery('PRAGMA table_info($_usersTable)');
+    final hasPhotoPathColumn = columns.any(
+      (column) => column['name'] == _photoPathColumn,
+    );
+
+    if (!hasPhotoPathColumn) {
+      await db.execute(
+        'ALTER TABLE $_usersTable ADD COLUMN $_photoPathColumn TEXT',
+      );
+    }
   }
 
   @override
@@ -48,6 +61,7 @@ class AuthLocal implements AuthRepository {
       _passwordColumn: _hashPassword(user.password),
       _genderColumn: user.gender,
       _levelColumn: user.level,
+      _photoPathColumn: user.photoPath,
     }, conflictAlgorithm: ConflictAlgorithm.abort);
   }
 
@@ -69,6 +83,7 @@ class AuthLocal implements AuthRepository {
     return User.fromMap(result.first);
   }
 
+  @override
   Future<User?> getUserById(int id) async {
     final db = await _database;
     await _ensureUsersTable(db);
@@ -93,6 +108,7 @@ class AuthLocal implements AuthRepository {
     return result.map(User.fromMap).toList();
   }
 
+  @override
   Future<int> updateUser(User user) async {
     final db = await _database;
     await _ensureUsersTable(db);
@@ -105,6 +121,7 @@ class AuthLocal implements AuthRepository {
         _passwordColumn: user.password,
         _genderColumn: user.gender,
         _levelColumn: user.level,
+        _photoPathColumn: user.photoPath,
       },
       where: '$_idColumn = ?',
       whereArgs: [user.id],

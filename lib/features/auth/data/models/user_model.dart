@@ -6,6 +6,7 @@ class User {
   String password;
   String? gender;
   int? level;
+  String? photoPath;
 
   User({
     this.id,
@@ -15,6 +16,7 @@ class User {
     required this.password,
     this.gender,
     this.level,
+    this.photoPath,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +28,7 @@ class User {
       'password': password,
       'gender': gender,
       'level': level,
+      'photo_path': photoPath,
     };
   }
 
@@ -38,6 +41,7 @@ class User {
       password: map['password'] as String,
       gender: map['gender'] as String?,
       level: map['level'] as int?,
+      photoPath: map['photo_path'] as String?,
     );
   }
 }
