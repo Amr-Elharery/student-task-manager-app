@@ -7,6 +7,7 @@ class Task {
   final DateTime dueDate;
   final TaskPriority priority;
   final bool isCompleted;
+  final bool isFavorite;
 
   Task({
     required this.id,
@@ -15,6 +16,7 @@ class Task {
     this.priority = _defaultPriority,
     required this.dueDate,
     required this.isCompleted,
+    this.isFavorite = false,
   });
 }
 

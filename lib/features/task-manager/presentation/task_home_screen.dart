@@ -3,7 +3,10 @@ import 'package:student_task_manager/features/auth/controller.dart';
 import 'package:student_task_manager/features/task-manager/data/local/task_manager_local.dart';
 import 'package:student_task_manager/features/task-manager/data/models/task.dart';
 import 'package:student_task_manager/features/task-manager/presentation/[id].dart';
+import 'package:student_task_manager/features/task-manager/presentation/favorite_tasks_screen.dart';
 import 'package:student_task_manager/shared/routes/app_routes.dart';
+import 'package:provider/provider.dart';
+import 'package:student_task_manager/features/task-manager/controller/task_controller.dart';
 
 class TaskHomeScreen extends StatefulWidget {
   const TaskHomeScreen({super.key, this.title = 'Student Task Manager'});
@@ -17,6 +20,7 @@ class TaskHomeScreen extends StatefulWidget {
 class _TaskHomeScreenState extends State<TaskHomeScreen> {
   final AuthController _authController = AuthController();
   final TaskManagerLocal _taskManagerLocal = TaskManagerLocal();
+  bool _controllerInitialized = false;
 
   String _taskName = '';
   String _taskDescription = '';
@@ -49,10 +53,27 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
       );
     }
 
+    final controller = Provider.of<TaskController>(context);
+
+    if (!_controllerInitialized && _currentUserId != null) {
+      controller.loadTasks(_currentUserId!);
+      _controllerInitialized = true;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FavoriteTasksScreen()),
+              );
+            },
+            icon: const Icon(Icons.star),
+            tooltip: 'Favorites',
+          ),
           IconButton(
             onPressed: _openProfile,
             icon: const Icon(Icons.person),
@@ -193,18 +214,13 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
       return const SizedBox.shrink();
     }
 
-    return FutureBuilder<List<Task>>(
-      future: _taskManagerLocal.getTasks(currentUserId),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return Consumer<TaskController>(
+      builder: (context, controller, _) {
+        if (controller.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (snapshot.hasError) {
-          return const Center(child: Text('Failed to load tasks.'));
-        }
-
-        final tasks = snapshot.data ?? [];
+        final tasks = controller.tasks;
         if (tasks.isEmpty) {
           return const Center(
             child: Text('No tasks yet. Tap + to add your first task.'),
@@ -225,31 +241,44 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
                 );
 
                 if (changed == true) {
-                  setState(() {});
+                  controller.refresh(currentUserId);
                 }
               },
-              onLongPress: () {
-                _taskManagerLocal.deleteTask(task.id, currentUserId);
-                setState(() {});
+              onLongPress: () async {
+                await _taskManagerLocal.deleteTask(task.id, currentUserId);
+                controller.refresh(currentUserId);
               },
               title: Text(task.name),
               subtitle: Text(
                 '${task.description} • ${_formatPriority(task.priority)} • ${_formatDueDate(task.dueDate)}',
               ),
-              trailing: Checkbox(
-                value: task.isCompleted,
-                onChanged: (value) {
-                  _taskManagerLocal.updateTask(
-                    task.id,
-                    task.name,
-                    task.description,
-                    task.priority,
-                    task.dueDate,
-                    value!,
-                    currentUserId,
-                  );
-                  setState(() {});
-                },
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      task.isFavorite ? Icons.star : Icons.star_border,
+                      color: task.isFavorite ? Colors.amber : null,
+                    ),
+                    onPressed: () =>
+                        controller.toggleFavorite(task, currentUserId),
+                  ),
+                  Checkbox(
+                    value: task.isCompleted,
+                    onChanged: (value) async {
+                      await _taskManagerLocal.updateTask(
+                        task.id,
+                        task.name,
+                        task.description,
+                        task.priority,
+                        task.dueDate,
+                        value!,
+                        currentUserId,
+                      );
+                      controller.refresh(currentUserId);
+                    },
+                  ),
+                ],
               ),
             );
           },

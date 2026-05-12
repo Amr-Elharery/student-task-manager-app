@@ -16,6 +16,7 @@ class TaskManagerLocal {
   final String _dueDateColumn = 'due_date';
   final String _userIdColumn = 'user_id';
   final String _isCompletedColumn = 'is_completed';
+  final String _isFavoriteColumn = 'is_favorite';
 
   Future<Database> get _database async => _databaseService.database;
 
@@ -41,6 +42,9 @@ class TaskManagerLocal {
     final hasIsCompletedColumn = columns.any(
       (column) => column['name'] == _isCompletedColumn,
     );
+    final hasIsFavoriteColumn = columns.any(
+      (column) => column['name'] == _isFavoriteColumn,
+    );
 
     if (!hasPriorityColumn) {
       await db.execute(
@@ -57,6 +61,12 @@ class TaskManagerLocal {
     if (!hasIsCompletedColumn) {
       await db.execute(
         'ALTER TABLE $_tasksTable ADD COLUMN $_isCompletedColumn INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+
+    if (!hasIsFavoriteColumn) {
+      await db.execute(
+        'ALTER TABLE $_tasksTable ADD COLUMN $_isFavoriteColumn INTEGER NOT NULL DEFAULT 0',
       );
     }
 
@@ -87,6 +97,7 @@ class TaskManagerLocal {
       _dueDateColumn: dueDate.toIso8601String(),
       _userIdColumn: userId,
       _isCompletedColumn: 0,
+      _isFavoriteColumn: 0,
     });
   }
 
@@ -105,6 +116,7 @@ class TaskManagerLocal {
           DateTime.tryParse(map[_dueDateColumn] as String? ?? '') ??
           DateTime.now(),
       isCompleted: map[_isCompletedColumn] == 1,
+      isFavorite: map[_isFavoriteColumn] == 1,
     );
   }
 
@@ -144,9 +156,19 @@ class TaskManagerLocal {
     DateTime dueDate,
     bool isCompleted,
     int userId,
+    {
+    bool? isFavorite,
+  }
   ) async {
     final db = await _database;
     await _ensureTasksTable(db);
+    var favoriteValue = 0;
+    if (isFavorite != null) {
+      favoriteValue = isFavorite ? 1 : 0;
+    } else {
+      final existing = await getTaskById(id, userId);
+      favoriteValue = (existing?.isFavorite ?? false) ? 1 : 0;
+    }
     await db.update(
       _tasksTable,
       {
@@ -156,6 +178,7 @@ class TaskManagerLocal {
         _dueDateColumn: dueDate.toIso8601String(),
         _userIdColumn: userId,
         _isCompletedColumn: isCompleted ? 1 : 0,
+        _isFavoriteColumn: favoriteValue,
       },
       where: '$_idColumn = ? AND $_userIdColumn = ?',
       whereArgs: [id, userId],

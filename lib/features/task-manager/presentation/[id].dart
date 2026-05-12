@@ -23,6 +23,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
   DateTime _dueDate = DateTime.now();
   bool _isCompleted = false;
   bool _initialized = false;
+  bool _isFavorite = false;
   bool _saving = false;
 
   int? get _currentUserId => _authController.currentUserId;
@@ -65,6 +66,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             _priority = task.priority;
             _dueDate = task.dueDate;
             _isCompleted = task.isCompleted;
+            _isFavorite = task.isFavorite;
             _initialized = true;
           }
 
@@ -165,6 +167,18 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                             });
                           },
                   ),
+                  CheckboxListTile(
+                    value: _isFavorite,
+                    title: const Text('Favorite'),
+                    onChanged: _saving
+                        ? null
+                        : (value) {
+                            if (value == null) return;
+                            setState(() {
+                              _isFavorite = value;
+                            });
+                          },
+                  ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _saving ? null : () => _saveTask(currentUserId),
@@ -211,6 +225,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
       _dueDate,
       _isCompleted,
       userId,
+      isFavorite: _isFavorite,
     );
 
     if (!mounted) {

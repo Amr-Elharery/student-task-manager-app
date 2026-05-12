@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:student_task_manager/features/task-manager/controller/task_controller.dart';
 import 'package:student_task_manager/features/auth/presentation/signup_screen.dart';
 import 'package:student_task_manager/features/auth/presentation/login_screen.dart';
 import 'package:student_task_manager/features/auth/presentation/profile_screen.dart';
@@ -14,19 +16,22 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Student Task Manager',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+    return ChangeNotifierProvider(
+      create: (_) => TaskController(),
+      child: MaterialApp(
+        title: 'Student Task Manager',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          useMaterial3: true,
+        ),
+        initialRoute: AppRoutes.login,
+        routes: {
+          AppRoutes.login: (_) => const LoginScreen(),
+          AppRoutes.signup: (_) => const SignupScreen(),
+          AppRoutes.taskManager: (_) => const TaskHomeScreen(),
+          AppRoutes.profile: (_) => const ProfileScreen(),
+        },
       ),
-      initialRoute: AppRoutes.login,
-      routes: {
-        AppRoutes.login: (_) => const LoginScreen(),
-        AppRoutes.signup: (_) => const SignupScreen(),
-        AppRoutes.taskManager: (_) => const TaskHomeScreen(),
-        AppRoutes.profile: (_) => const ProfileScreen(),
-      },
     );
   }
 }
