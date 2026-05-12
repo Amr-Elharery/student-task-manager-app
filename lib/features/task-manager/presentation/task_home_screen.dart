@@ -80,6 +80,13 @@ class _TaskHomeScreenState extends State<TaskHomeScreen> {
             tooltip: 'Profile',
           ),
           IconButton(
+            onPressed: () {
+              Navigator.pushNamed(context, AppRoutes.deadlineReminder);
+            },
+            icon: const Icon(Icons.timer),
+            tooltip: 'Deadline Reminder',
+          ),
+          IconButton(
             onPressed: _logout,
             icon: const Icon(Icons.logout),
             tooltip: 'Logout',

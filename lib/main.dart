@@ -5,6 +5,7 @@ import 'package:student_task_manager/features/auth/presentation/signup_screen.da
 import 'package:student_task_manager/features/auth/presentation/login_screen.dart';
 import 'package:student_task_manager/features/auth/presentation/profile_screen.dart';
 import 'package:student_task_manager/features/task-manager/presentation/task_home_screen.dart';
+import 'package:student_task_manager/features/task-manager/presentation/deadline_reminder_screen.dart';
 import 'package:student_task_manager/shared/routes/app_routes.dart';
 
 void main() {
@@ -29,6 +30,7 @@ class MyApp extends StatelessWidget {
           AppRoutes.login: (_) => const LoginScreen(),
           AppRoutes.signup: (_) => const SignupScreen(),
           AppRoutes.taskManager: (_) => const TaskHomeScreen(),
+          AppRoutes.deadlineReminder: (_) => const DeadlineReminderScreen(),
           AppRoutes.profile: (_) => const ProfileScreen(),
         },
       ),
